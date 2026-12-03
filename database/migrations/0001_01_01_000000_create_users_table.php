@@ -10,25 +10,28 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('users', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama');
-        $table->string('username')->unique();
-        $table->string('password');
-        $table->string('notlp', 20);
-        $table->text('alamat');
-        $table->foreignId('id_jabatan')->constrained('roles')->onDelete('cascade');
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama');
+            $table->string('email')->unique()->nullable();
+            $table->string('google_id')->nullable()->unique();
+            $table->string('avatar')->nullable();
+            $table->string('username')->unique()->nullable();
+            $table->string('password')->nullable();
+            $table->string('notlp', 20)->nullable();
+            $table->text('alamat')->nullable();
+            $table->foreignId('id_jabatan')->nullable()->constrained('roles')->onDelete('cascade');
+            $table->rememberToken();
+            $table->timestamps();
+        });
+    }
+
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
         Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('sessions');
     }
 };

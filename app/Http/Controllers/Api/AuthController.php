@@ -28,7 +28,14 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $jabatan = $user->role?->nama_jabatan;
+        $jabatan = strtolower((string) $user->role?->nama_jabatan);
+
+        if ($jabatan === 'petugas' && !$user->is_active) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Akun Petugas dinonaktifkan. Hubungi Admin untuk bantuan.',
+            ], 403);
+        }
 
         // Validasi portal jika dikirim (web khusus admin, mobile khusus petugas)
         if ($request->portal === 'web' && $jabatan !== 'admin') {
@@ -54,6 +61,7 @@ class AuthController extends Controller
             'user' => [
                 'id' => $user->id,
                 'nama' => $user->nama,
+                'email' => $user->email,
                 'username' => $user->username,
                 'notlp' => $user->notlp,
                 'alamat' => $user->alamat,

@@ -30,7 +30,7 @@ class AdminAuthController extends Controller
             ])->onlyInput('username');
         }
 
-        if ($user->role?->nama_jabatan !== 'admin') {
+        if (strtolower((string) $user->role?->nama_jabatan) !== 'admin') {
             return back()->withErrors([
                 'username' => 'Akses web ditolak. Akun Petugas hanya dapat login melalui aplikasi mobile.',
             ])->onlyInput('username');

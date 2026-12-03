@@ -1,58 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RODAS PUPR — Web Admin
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Web Admin is the existing Laravel application for the RODAS PUPR project. It includes the Admin login, role-protected module pages, GIS map, and Sanctum-protected Admin API.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 or newer
+- Composer
+- Node.js and npm
+- Database configured in the existing local `.env`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Do not copy credentials into this document or commit the `.env` file.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Run locally
 
-## Learning Laravel
+From PowerShell:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+Set-Location 'C:\SEMESTER 5\PROJECT3\apk_rodas\apk_rodas\web_rodas'
+composer install
+npm install
+npm run build
+php artisan migrate:status
+php artisan db:show
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The additive RODAS migrations have been applied to the configured `pupr_jalan` database. For another environment, back up and review the target database before running:
 
-## Contributing
+```powershell
+php artisan migrate
+php artisan rodas:import-road-network --dry-run
+php artisan rodas:import-road-network
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The source import has been completed for all 298 road features. The command upserts by road number and never removes existing rows; its dry run validates the source without database writes. Do not run migrations or imports against a shared database without approval.
 
-## Code of Conduct
+Open `http://127.0.0.1:8000/admin/login` and sign in with an existing Admin account. The application uses Laravel session authentication and checks the Admin role on every `/admin/*` page.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Admin pages
 
-## Security Vulnerabilities
+- `/admin/dashboard` — API-backed system summary and mini-map.
+- `/admin/road-map` — full road network map, condition filters, report markers, and explicit report-to-road matching.
+- `/admin/petugas`, `/admin/damage-reports`, `/admin/verifications`, `/admin/assignments`, `/admin/field-surveys`, `/admin/road-handlings`, and `/admin/handling-documents` — separate operational modules using the existing Admin API.
+- `/admin/reports` — period-filtered damage-report totals and current road/handling aggregates.
+- `/admin/profile` — reads the authenticated profile.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The profile API currently has no update/password endpoint, and the backend has no PDF/Excel export endpoint. Those actions are therefore not presented as working controls. The reports module uses existing aggregation and listing APIs; it does not create static or dummy records. Frontend assets are built with the project's existing Vite/Tailwind dependencies using `npm run build`.
 
-## License
+## GIS data
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The map uses `public/data/jaringan-jalan-subang.geojson`, converted from the original `Tracer_JlKabsubang_2024_Laye.kmz`. The source KMZ is retained unchanged. The GeoJSON contains 298 LineString features, 20,737 coordinates, and the `NO_RUAS_1`, `NM_RUAS_1`, `Status_1`, and `Panjang_KM` attributes. Its coordinates use the GeoJSON WGS84 longitude/latitude convention.
+
+The source GeoJSON supplies the map geometry; condition and report data are overlaid from the API when available. If the API cannot be reached, the network remains visible without fabricated condition values. A road's condition is the most recent **verified field survey** linked to that road; reports alone never color an entire road. Report-to-road candidates use a configurable local-projection distance tolerance (`RODAS_ROAD_MATCH_TOLERANCE_METERS`, default 30 m), and a report remains a separate marker until an Admin confirms a road.
+
+The road-name/number and road-classification filters, condition filter, report date filters, layer toggles, road/report popups, candidate matching, and confirmation action are available on `/admin/road-map`. Frontend styles/scripts are built with Vite; Leaflet and OpenStreetMap tiles require an internet connection.
+
+## Database and backend integration
+
+The requested previous path `C:\SEMESTER 5\PROJECT3\RODAS-PUPR\rodas-backend` was not found. The confirmed backend is this `web_rodas` Laravel project. The existing `roles` and `users` data were retained. Six domain tables are now present: `road_segments`, `damage_reports`, `assignments`, `field_surveys`, `road_handlings`, and `handling_documents`. Standard Laravel cache, queue, Sanctum token, session, and migration tables remain in place. A password-reset-token table is not present because the application has no password-reset route or flow.
+
+Report lifecycle (`open`/`resolved`) is independent of `verification_status` (`pending`/`verified`/`rejected`). Survey lifecycle currently starts at `submitted`, separately from its verification status. Only a verified field survey supplies a road condition; `condition` is constrained to the four supported categories and `severity` remains separate source text. Road-handling records include `handling_type`; handling documents include `category` (`before`, `progress`, or `result`) and `caption` for the description.
+
+- `GET /api/admin/dashboard/stats`, `GET /api/admin/gis/roads`, and `GET /api/admin/gis/reports`
+- `GET /api/admin/gis/reports/{id}/road-candidates` and `PATCH /api/admin/gis/reports/{id}/road`
+- CRUD for `/api/admin/petugas`, `/api/admin/assignments`, and `/api/admin/road-handlings`
+- Report listing at `/api/admin/gis/reports`; create/update/delete and verification under `/api/admin/reports`
+- Read/verification for `/api/admin/field-surveys`, report photos at `/api/admin/reports/{id}/photo`, and private handling-document endpoints under `/api/admin`
+- Petugas-only `/api/petugas/assignments` and `/api/petugas/reports`; these return only the authenticated user's records. Survey/report image uploads require valid JPEG/PNG/WebP files and GPS coordinates.
+
+All `/api/admin/*` routes require Sanctum authentication and the Admin role. `/api/petugas/*` routes require Sanctum authentication and the Petugas role and scope data to the signed-in Petugas. Dashboard API requests use same-origin session authentication; include the local host in `SANCTUM_STATEFUL_DOMAINS` if it is not already configured. The `severity` field is preserved as source text; only the four canonical `condition` values on a verified FieldSurvey feed road-condition counts and colors.
+
+No seed data, dummy reports, surveys, or handling rows were added. The imported roads are the only new operational rows. CRUD screens load real API responses; report/survey/handling datasets will populate when Admin/Petugas use the API. Report period filtering uses the existing `from`/`to` parameters; condition and handling aggregates are current totals because the API does not expose period-specific versions.
+
+The Flutter client remains on its existing login/profile dashboard and has not yet been wired to the new Petugas assignment, GPS, camera, and survey endpoints. No Flutter dependencies or platform permissions were changed in this Web Admin-focused pass.

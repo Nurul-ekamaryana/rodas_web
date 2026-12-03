@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Admin - RODAS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Login Admin - RODAS PUPR</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#f4f6f9] min-h-screen flex flex-col">
     <!-- Top Accent Bar (Biru Tua & Kuning/Emas) -->
@@ -17,14 +17,11 @@
     <main class="flex-1 flex flex-col items-center justify-center px-4 py-10">
         <!-- Header / Brand -->
         <div class="mb-6 text-center max-w-md">
-            <div class="mx-auto mb-3 w-12 h-12 rounded-xl bg-[#081d38] flex items-center justify-center shadow-sm">
-                <!-- Ikon Peringatan Jalan Rusak -->
-                <svg class="w-7 h-7 text-[#eab308]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-            </div>
+            <img
+                src="{{ asset('assets/identity/logo_pupr2.png') }}"
+                alt="Logo RODAS PUPR"
+                class="mx-auto mb-3 h-20 w-auto object-contain"
+            >
 
             <p class="text-[10px] font-semibold tracking-wider uppercase text-slate-500 mb-1">
                 KEMENTERIAN PEKERJAAN UMUM DAN PERUMAHAN RAKYAT
@@ -132,9 +129,7 @@
                         <span>Ingat sesi perangkat ini</span>
                     </label>
 
-                    <a href="#" class="font-medium text-slate-700 hover:text-[#081d38] hover:underline">
-                        Lupa kata sandi?
-                    </a>
+                    <span class="font-medium text-slate-500">Hubungi administrator untuk reset sandi</span>
                 </div>
 
                 <!-- Submit Button -->
@@ -149,6 +144,26 @@
                     </svg>
                 </button>
             </form>
+
+            <!-- Pemisah & Tombol Google SSO -->
+            <div class="my-4 flex items-center gap-3">
+                <div class="h-px flex-1 bg-slate-200"></div>
+                <span class="text-[10px] font-medium uppercase tracking-wider text-slate-400">atau</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+
+            <a
+                href="{{ route('google.login') }}"
+                class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg flex items-center justify-center gap-2.5 transition shadow-2xs"
+            >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.11C3.23 21.31 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 17.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V9.61H1.26C.46 11.2 0 13.04 0 15s.46 3.8 1.26 5.39l4.02-3.11z"/>
+                    <path fill="#EA4335" d="M12 5.96c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 2.38 15.24 1.2 12 1.2 7.31 1.2 3.23 3.89 1.26 7.81l4.02 3.11c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <span>Masuk dengan Google (SSO)</span>
+            </a>
         </div>
 
         <!-- Footer -->
