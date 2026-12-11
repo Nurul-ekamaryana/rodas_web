@@ -33,9 +33,5 @@ if (localStorage.getItem('rodas-sidebar-collapsed') === 'true' && window.matchMe
 
 const adminPage = document.body.dataset.adminPage;
 if (adminPage === 'dashboard') import('./admin/dashboard.js');
-if (adminPage === 'road-map') import('./admin/road-map.js');
 if (adminPage === 'module') import('./admin/module.js');
-if (adminPage === 'reports') import('./admin/reports.js');
 if (adminPage === 'profile') import('./admin/profile.js');
-if (adminPage === 'petugas-monitoring') import('./admin/petugas-monitoring.js');
-if (adminPage === 'petugas-detail') import('./admin/petugas-detail.js');

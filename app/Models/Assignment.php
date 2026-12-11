@@ -11,7 +11,6 @@ class Assignment extends Model
     protected $fillable = [
         'petugas_id',
         'assigned_by',
-        'damage_report_id',
         'road_segment_id',
         'instruction',
         'status',
@@ -19,6 +18,8 @@ class Assignment extends Model
         'started_at',
         'completed_at',
     ];
+
+    protected $hidden = ['damage_report_id'];
 
     protected function casts(): array
     {
@@ -37,11 +38,6 @@ class Assignment extends Model
     public function assigner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_by');
-    }
-
-    public function damageReport(): BelongsTo
-    {
-        return $this->belongsTo(DamageReport::class);
     }
 
     public function roadSegment(): BelongsTo

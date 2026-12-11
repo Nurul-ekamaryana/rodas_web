@@ -76,6 +76,34 @@ export function showMessage(element, message, visible = true) {
     element.classList.toggle('hidden', !visible);
 }
 
+let toastTimeout;
+
+export function showToast(message, type = 'success') {
+    const toast = document.getElementById('admin-toast');
+    const title = document.getElementById('admin-toast-title');
+    const content = document.getElementById('admin-toast-message');
+    if (!toast || !title || !content) return;
+
+    window.clearTimeout(toastTimeout);
+    toast.classList.toggle('is-error', type === 'error');
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+    title.textContent = type === 'error' ? 'Gagal' : 'Berhasil';
+    content.textContent = message;
+    toast.hidden = false;
+    toastTimeout = window.setTimeout(() => {
+        toast.hidden = true;
+    }, 4500);
+}
+
+document.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-toast-dismiss]')) return;
+    const toast = document.getElementById('admin-toast');
+    if (!toast) return;
+    window.clearTimeout(toastTimeout);
+    toast.hidden = true;
+});
+
 export function formatDate(value, options = {}) {
     if (!value) return '—';
     const parsed = new Date(value);
@@ -87,15 +115,12 @@ const badgeStyles = {
     pending: 'bg-amber-50 text-amber-800 ring-amber-200',
     active: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
     inactive: 'bg-slate-100 text-slate-700 ring-slate-200',
-    verified: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-    rejected: 'bg-red-50 text-red-800 ring-red-200',
-    open: 'bg-blue-50 text-blue-800 ring-blue-200',
-    resolved: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
     assigned: 'bg-sky-50 text-sky-800 ring-sky-200',
     in_progress: 'bg-amber-50 text-amber-800 ring-amber-200',
     completed: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
     planned: 'bg-slate-100 text-slate-700 ring-slate-200',
     cancelled: 'bg-red-50 text-red-800 ring-red-200',
+    submitted: 'bg-blue-50 text-blue-800 ring-blue-200',
     baik: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
     sedang: 'bg-yellow-50 text-yellow-800 ring-yellow-200',
     rusak_ringan: 'bg-orange-50 text-orange-800 ring-orange-200',
@@ -106,15 +131,12 @@ const badgeLabels = {
     pending: 'Menunggu',
     active: 'Aktif',
     inactive: 'Nonaktif',
-    verified: 'Terverifikasi',
-    rejected: 'Ditolak',
-    open: 'Terbuka',
-    resolved: 'Selesai',
     assigned: 'Ditugaskan',
     in_progress: 'Berjalan',
     completed: 'Selesai',
     planned: 'Direncanakan',
     cancelled: 'Dibatalkan',
+    submitted: 'Dikirim',
     baik: 'Baik',
     sedang: 'Sedang',
     rusak_ringan: 'Rusak Ringan',
@@ -152,29 +174,6 @@ export function confirmAction({ title = 'Konfirmasi tindakan', message, acceptLa
     });
 }
 
-export function requestNote({ title, message, required = false }) {
-    const dialog = document.getElementById('admin-note-dialog');
-    if (!dialog) return Promise.resolve(null);
-    const textarea = document.getElementById('admin-note-value');
-    const error = document.getElementById('admin-note-error');
-    document.getElementById('admin-note-title').textContent = title;
-    document.getElementById('admin-note-message').textContent = message;
-    textarea.value = '';
-    error.classList.add('hidden');
-    dialog.returnValue = '';
-
-    return new Promise((resolve) => {
-        const handleClose = () => {
-            dialog.removeEventListener('close', handleClose);
-            resolve(dialog.returnValue === 'accept' ? textarea.value.trim() : null);
-        };
-        dialog.addEventListener('close', handleClose);
-        dialog.showModal();
-        textarea.focus();
-        dialog.dataset.required = required ? 'true' : 'false';
-    });
-}
-
 document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-close-dialog]');
     if (!button) return;
@@ -187,19 +186,4 @@ document.addEventListener('click', (event) => {
     if (cancel) document.getElementById('admin-confirm-dialog')?.close('cancel');
     if (accept) document.getElementById('admin-confirm-dialog')?.close('accept');
 
-    const noteCancel = event.target.closest('[data-note-cancel]');
-    const noteAccept = event.target.closest('[data-note-accept]');
-    const noteDialog = document.getElementById('admin-note-dialog');
-    if (noteCancel) noteDialog?.close('cancel');
-    if (noteAccept && noteDialog) {
-        const textarea = document.getElementById('admin-note-value');
-        const error = document.getElementById('admin-note-error');
-        if (noteDialog.dataset.required === 'true' && !textarea.value.trim()) {
-            error.textContent = 'Catatan wajib diisi untuk penolakan.';
-            error.classList.remove('hidden');
-            textarea.focus();
-            return;
-        }
-        noteDialog.close('accept');
-    }
 });

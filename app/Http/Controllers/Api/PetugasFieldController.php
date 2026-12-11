@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
-use App\Models\DamageReport;
 use App\Models\FieldSurvey;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class PetugasFieldController extends Controller
 {
@@ -16,7 +17,7 @@ class PetugasFieldController extends Controller
     {
         return Assignment::query()
             ->where('petugas_id', $request->user()->id)
-            ->with(['roadSegment:id,road_number,road_name', 'damageReport:id,damage_type,status'])
+            ->with('roadSegment:id,road_number,road_name')
             ->withCount('surveys')
             ->latest()
             ->paginate(25);
@@ -28,7 +29,7 @@ class PetugasFieldController extends Controller
 
         return response()->json([
             'status' => true,
-            'data' => $assignment->load(['roadSegment', 'damageReport', 'surveys']),
+            'data' => $assignment->load(['roadSegment', 'surveys']),
         ]);
     }
 
@@ -65,7 +66,6 @@ class PetugasFieldController extends Controller
         $survey = FieldSurvey::create([
             'assignment_id' => $assignment->id,
             'user_id' => $request->user()->id,
-            'damage_report_id' => $assignment->damage_report_id,
             'road_segment_id' => $assignment->road_segment_id,
             'condition' => $data['condition'],
             'damage_type' => $data['damage_type'] ?? null,
@@ -75,7 +75,6 @@ class PetugasFieldController extends Controller
             'longitude' => $data['longitude'],
             'image_path' => $imagePath,
             'status' => 'submitted',
-            'verification_status' => 'pending',
             'surveyed_at' => now(),
         ]);
 
@@ -97,41 +96,43 @@ class PetugasFieldController extends Controller
 
     public function reports(Request $request)
     {
-        return DamageReport::query()
+        return FieldSurvey::query()
             ->where('user_id', $request->user()->id)
-            ->with(['roadSegment:id,road_number,road_name'])
+            ->with(['roadSegment:id,road_number,road_name', 'assignment:id,status,instruction'])
             ->latest()
             ->paginate(25);
     }
 
-    public function storeReport(Request $request)
+    public function destroyReport(Request $request, FieldSurvey $fieldSurvey)
     {
-        $data = $request->validate([
-            'damage_type' => ['required', 'string', 'max:255'],
-            'severity' => ['nullable', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-        ]);
-        $imagePath = $data['image']->store('damage-reports', 'local');
-        if (!$imagePath) {
-            return response()->json(['status' => false, 'message' => 'Foto laporan gagal disimpan.'], 500);
+        abort_unless((int) $fieldSurvey->user_id === (int) $request->user()->id, 404);
+
+        $imagePath = $fieldSurvey->image_path;
+        if (!$fieldSurvey->delete()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Laporan gagal dihapus.',
+            ], 500);
         }
 
-        $report = DamageReport::create([
-            'user_id' => $request->user()->id,
-            'damage_type' => $data['damage_type'],
-            'severity' => $data['severity'] ?? null,
-            'description' => $data['description'] ?? null,
-            'latitude' => $data['latitude'],
-            'longitude' => $data['longitude'],
-            'image_path' => $imagePath,
-            'status' => 'open',
-            'verification_status' => 'pending',
-        ]);
+        if ($imagePath !== null) {
+            $disk = Storage::disk('local');
+            if ($disk->exists($imagePath) && !$disk->delete($imagePath)) {
+                Log::error('Deleted field survey photo could not be removed.', [
+                    'field_survey_id' => $fieldSurvey->id,
+                ]);
 
-        return response()->json(['status' => true, 'data' => $report], 201);
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Laporan terhapus, tetapi foto gagal dihapus dari penyimpanan.',
+                ], 500);
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Laporan berhasil dihapus.',
+        ]);
     }
 
     private function ensureOwner(Request $request, Assignment $assignment): void

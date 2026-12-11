@@ -17,9 +17,15 @@ class AuthController extends Controller
             'portal' => 'nullable|in:web,mobile',
         ]);
 
+        $identifier = trim($request->username);
         $user = User::with('role')
-            ->where('username', $request->username)
+            ->where('username', $identifier)
             ->first();
+        if (!$user) {
+            $user = User::with('role')
+                ->whereRaw('LOWER(email) = ?', [strtolower($identifier)])
+                ->first();
+        }
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json([

@@ -6,19 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\FieldSurvey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FieldSurveyController extends Controller
 {
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'verification_status' => ['nullable', 'in:pending,verified,rejected'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         return FieldSurvey::query()
-            ->with(['surveyor:id,nama,username', 'verifier:id,nama', 'roadSegment:id,road_number,road_name', 'assignment:id,status'])
-            ->when($filters['verification_status'] ?? null, fn ($query, $status) => $query->where('verification_status', $status))
+            ->with(['surveyor:id,nama,username', 'roadSegment:id,road_number,road_name', 'assignment:id,status,instruction'])
             ->latest('surveyed_at')
             ->paginate($filters['per_page'] ?? 25);
     }
@@ -27,27 +26,7 @@ class FieldSurveyController extends Controller
     {
         return response()->json([
             'status' => true,
-            'data' => $fieldSurvey->load(['surveyor:id,nama,username', 'verifier:id,nama', 'roadSegment', 'assignment']),
-        ]);
-    }
-
-    public function verify(Request $request, FieldSurvey $fieldSurvey)
-    {
-        abort_unless($fieldSurvey->verification_status === 'pending', 409, 'Survei ini sudah memiliki keputusan verifikasi.');
-        $data = $request->validate([
-            'verification_status' => ['required', 'in:verified,rejected'],
-            'verification_note' => ['nullable', 'string', 'max:5000', 'required_if:verification_status,rejected'],
-        ]);
-        $fieldSurvey->update([
-            'verification_status' => $data['verification_status'],
-            'verified_by' => $request->user()->id,
-            'verified_at' => now(),
-            'verification_note' => $data['verification_note'] ?? null,
-        ]);
-
-        return response()->json([
-            'status' => true,
-            'data' => $fieldSurvey->fresh()->load(['surveyor:id,nama', 'verifier:id,nama', 'roadSegment']),
+            'data' => $fieldSurvey->load(['surveyor:id,nama,username', 'roadSegment', 'assignment']),
         ]);
     }
 
@@ -63,5 +42,76 @@ class FieldSurveyController extends Controller
             'Content-Type' => $mimeType,
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    public function export(): StreamedResponse
+    {
+        return response()->streamDownload(function (): void {
+            $output = fopen('php://output', 'w');
+            if ($output === false) {
+                throw new \RuntimeException('Tidak dapat membuka output ekspor.');
+            }
+
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, [
+                'ID Laporan',
+                'Nama Surveyor',
+                'Username Surveyor',
+                'Nomor Ruas',
+                'Nama Ruas',
+                'Kondisi Jalan',
+                'Jenis Kerusakan',
+                'Tingkat Keparahan',
+                'Deskripsi',
+                'Latitude',
+                'Longitude',
+                'Waktu Survei',
+                'ID Penugasan',
+                'Status Penugasan',
+                'Instruksi Penugasan',
+            ], ',', '"', '');
+
+            FieldSurvey::query()
+                ->with([
+                    'surveyor:id,nama,username',
+                    'roadSegment:id,road_number,road_name',
+                    'assignment:id,status,instruction',
+                ])
+                ->orderBy('id')
+                ->chunk(500, function ($surveys) use ($output): void {
+                    foreach ($surveys as $survey) {
+                        fputcsv($output, [
+                            $survey->id,
+                            self::spreadsheetSafeText($survey->surveyor?->nama),
+                            self::spreadsheetSafeText($survey->surveyor?->username),
+                            self::spreadsheetSafeText($survey->roadSegment?->road_number),
+                            self::spreadsheetSafeText($survey->roadSegment?->road_name),
+                            self::spreadsheetSafeText($survey->condition),
+                            self::spreadsheetSafeText($survey->damage_type),
+                            self::spreadsheetSafeText($survey->severity),
+                            self::spreadsheetSafeText($survey->description),
+                            $survey->latitude,
+                            $survey->longitude,
+                            $survey->surveyed_at?->format('Y-m-d H:i:s'),
+                            $survey->assignment_id,
+                            self::spreadsheetSafeText($survey->assignment?->status),
+                            self::spreadsheetSafeText($survey->assignment?->instruction),
+                        ], ',', '"', '');
+                    }
+                });
+
+            fclose($output);
+        }, 'laporan-hasil-penugasan.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private static function spreadsheetSafeText(?string $value): ?string
+    {
+        if ($value !== null && preg_match('/^[\t\r\n ]*[=+\-@]/u', $value)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

@@ -76,43 +76,11 @@ class PetugasController extends Controller
 
         $petugas->load('role')->loadCount([
             'assignedTasks',
-            'damageReports',
             'fieldSurveys',
-            'roadHandlings',
-            'uploadedDocuments',
             'assignedTasks as active_assignments_count' => fn ($query) => $query->whereIn('status', ['assigned', 'in_progress']),
         ]);
 
         return response()->json(['status' => true, 'data' => $petugas]);
-    }
-
-    public function records(Request $request, User $petugas, string $section)
-    {
-        abort_unless($this->isPetugas($petugas), 404);
-        $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
-
-        $records = match ($section) {
-            'assignments' => $petugas->assignedTasks()
-                ->with(['assigner:id,nama', 'roadSegment:id,road_number,road_name', 'damageReport:id,damage_type'])
-                ->withCount('surveys')
-                ->latest()
-                ->paginate($perPage),
-            'reports' => $petugas->damageReports()
-                ->with(['roadSegment:id,road_number,road_name', 'verifier:id,nama'])
-                ->latest()
-                ->paginate($perPage),
-            'surveys' => $petugas->fieldSurveys()
-                ->with(['assignment:id,status', 'roadSegment:id,road_number,road_name', 'verifier:id,nama'])
-                ->latest('surveyed_at')
-                ->paginate($perPage),
-            'documents' => $petugas->uploadedDocuments()
-                ->with(['uploader:id,nama', 'handling:id,road_segment_id,handling_type,status', 'handling.roadSegment:id,road_number,road_name'])
-                ->latest()
-                ->paginate($perPage),
-            default => abort(404),
-        };
-
-        return response()->json(['status' => true, 'data' => $records]);
     }
 
     public function update(Request $request, User $petugas)

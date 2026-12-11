@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Api\Admin\FieldSurveyController;
 use App\Http\Controllers\Web\AdminAuthController;
 use App\Http\Controllers\Web\AdminPageController;
 use App\Http\Controllers\Web\LandingPageController;
@@ -25,16 +26,9 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth', 'admin.web'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminPageController::class, 'dashboard'])->name('dashboard');
-    Route::get('/road-map', [AdminPageController::class, 'roadMap'])->name('road-map');
     Route::get('/petugas', [AdminPageController::class, 'module'])->defaults('module', 'petugas')->name('petugas');
-    Route::get('/petugas/monitoring', [AdminPageController::class, 'petugasMonitoring'])->name('petugas.monitoring');
-    Route::get('/petugas/{petugas}', [AdminPageController::class, 'petugasDetail'])->whereNumber('petugas')->name('petugas.detail');
-    Route::get('/damage-reports', [AdminPageController::class, 'module'])->defaults('module', 'reports')->name('damage-reports');
-    Route::get('/verifications', [AdminPageController::class, 'module'])->defaults('module', 'verifications')->name('verifications');
     Route::get('/assignments', [AdminPageController::class, 'module'])->defaults('module', 'assignments')->name('assignments');
-    Route::get('/field-surveys', [AdminPageController::class, 'module'])->defaults('module', 'surveys')->name('field-surveys');
-    Route::get('/road-handlings', [AdminPageController::class, 'module'])->defaults('module', 'handlings')->name('road-handlings');
-    Route::get('/handling-documents', [AdminPageController::class, 'module'])->defaults('module', 'documents')->name('handling-documents');
-    Route::get('/reports', [AdminPageController::class, 'reports'])->name('reports');
+    Route::get('/survey-results', [AdminPageController::class, 'module'])->defaults('module', 'surveys')->name('survey-results');
+    Route::get('/survey-results/export', [FieldSurveyController::class, 'export'])->name('survey-results.export');
     Route::get('/profile', [AdminPageController::class, 'profile'])->name('profile');
 });

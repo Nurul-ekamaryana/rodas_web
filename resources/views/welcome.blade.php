@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="RODAS PUPR Kabupaten Subang, sistem informasi untuk pemantauan ruas jalan, laporan kerusakan, survei lapangan, dan tindak lanjut penanganan.">
+    <meta name="description" content="RODAS PUPR Kabupaten Subang, sistem informasi penugasan surveyor dan pemantauan hasil survei kondisi jalan.">
     <meta name="theme-color" content="#0b1f3a">
     <title>RODAS PUPR | Pemantauan Jalan Kabupaten Subang</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -52,10 +52,10 @@
                         SISTEM INFORMASI JALAN · KABUPATEN SUBANG
                     </div>
                     <h1 class="mt-5 max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-[#0b1f3a] sm:text-5xl">
-                        Data jalan yang membantu penanganan lebih terarah.
+                        Data jalan untuk mendukung survei lapangan yang terarah.
                     </h1>
                     <p class="mt-5 max-w-2xl text-base leading-7 text-slate-600">
-                        RODAS menghubungkan inventaris ruas, laporan kerusakan, survei Petugas, verifikasi, dan pemantauan penanganan dalam satu sistem.
+                        RODAS menghubungkan inventaris ruas, penugasan surveyor, dan laporan hasil pemeriksaan jalan dalam satu sistem.
                     </p>
                     <div class="mt-7 flex flex-wrap gap-3">
                         <a href="{{ route('admin.login') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0b1f3a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-950">
@@ -94,14 +94,14 @@
                             <p class="mt-1 text-xs text-slate-500">kilometer</p>
                         </div>
                         <div class="rounded-xl border border-slate-200 bg-white p-4">
-                            <p class="text-xs font-medium text-slate-500">Ruas dengan survei valid</p>
+                            <p class="text-xs font-medium text-slate-500">Ruas dengan hasil survei</p>
                             <p class="mt-2 text-2xl font-semibold tracking-tight text-emerald-800">{{ number_format($summary['assessed_road_count'], 0, ',', '.') }}</p>
-                            <p class="mt-1 text-xs text-slate-500">hasil survei terverifikasi</p>
+                            <p class="mt-1 text-xs text-slate-500">sudah diperiksa surveyor</p>
                         </div>
                         <div class="rounded-xl border border-slate-200 bg-white p-4">
                             <p class="text-xs font-medium text-slate-500">Belum dinilai</p>
                             <p class="mt-2 text-2xl font-semibold tracking-tight text-slate-700">{{ number_format($summary['unassessed_road_count'], 0, ',', '.') }}</p>
-                            <p class="mt-1 text-xs text-slate-500">belum ada survei valid</p>
+                            <p class="mt-1 text-xs text-slate-500">belum ada hasil survei</p>
                         </div>
                     </div>
                     <p class="mt-4 text-xs leading-5 text-slate-500">Angka diperbarui setiap kali halaman dimuat dan tidak menggunakan data simulasi.</p>
@@ -120,32 +120,20 @@
 
             <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-sm font-medium text-slate-500">Laporan kerusakan</p>
+                    <p class="text-sm font-medium text-slate-500">Laporan hasil survei</p>
                     <p class="mt-3 text-3xl font-semibold text-slate-950">{{ number_format($summary['report_count'], 0, ',', '.') }}</p>
-                    <p class="mt-2 text-xs text-slate-500">total laporan tersimpan</p>
-                </article>
-                <article class="rounded-xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm">
-                    <p class="text-sm font-medium text-amber-900">Menunggu verifikasi</p>
-                    <p class="mt-3 text-3xl font-semibold text-amber-950">{{ number_format($summary['pending_report_count'], 0, ',', '.') }}</p>
-                    <p class="mt-2 text-xs text-amber-800">laporan berstatus pending</p>
-                </article>
-                <article class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
-                    <p class="text-sm font-medium text-emerald-900">Terverifikasi</p>
-                    <p class="mt-3 text-3xl font-semibold text-emerald-950">{{ number_format($summary['verified_report_count'], 0, ',', '.') }}</p>
-                    <p class="mt-2 text-xs text-emerald-800">laporan berstatus verified</p>
+                    <p class="mt-2 text-xs text-slate-500">hasil penugasan yang masuk</p>
                 </article>
                 <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm font-medium text-slate-500">Penugasan aktif</p>
                     <p class="mt-3 text-3xl font-semibold text-slate-950">{{ number_format($summary['active_assignment_count'], 0, ',', '.') }}</p>
                     <p class="mt-2 text-xs text-slate-500">ditugaskan atau sedang berjalan</p>
                 </article>
-            </div>
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
-                <div>
-                    <p class="text-sm font-semibold text-slate-800">Penanganan jalan berlangsung</p>
-                    <p class="mt-1 text-xs text-slate-500">Jumlah pekerjaan dengan status in progress.</p>
-                </div>
-                <p class="text-2xl font-semibold text-blue-900">{{ number_format($summary['active_handling_count'], 0, ',', '.') }}</p>
+                <article class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
+                    <p class="text-sm font-medium text-emerald-900">Penugasan selesai</p>
+                    <p class="mt-3 text-3xl font-semibold text-emerald-950">{{ number_format($summary['completed_assignment_count'], 0, ',', '.') }}</p>
+                    <p class="mt-2 text-xs text-emerald-800">diselesaikan oleh surveyor</p>
+                </article>
             </div>
         </section>
 
@@ -177,7 +165,7 @@
         <section id="fungsi" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 lg:px-8">
             <div class="max-w-2xl">
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-blue-800">Modul sistem</p>
-                <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#0b1f3a]">Satu alur dari survei hingga penanganan</h2>
+                <h2 class="mt-2 text-2xl font-semibold tracking-tight text-[#0b1f3a]">Penugasan hingga laporan survei</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600">RODAS menyatukan fungsi administrasi Web dan pekerjaan lapangan Petugas pada backend yang sama.</p>
             </div>
             <div class="mt-6 grid gap-4 md:grid-cols-3">
@@ -185,22 +173,22 @@
                     <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-900" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 11h6"/></svg>
                     </span>
-                    <h3 class="mt-4 text-base font-semibold text-slate-900">Inventaris dan peta ruas</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Jaringan jalan, laporan, dan hasil survei dapat ditinjau melalui halaman peta dan modul administrasi.</p>
+                    <h3 class="mt-4 text-base font-semibold text-slate-900">Penugasan surveyor</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Admin menentukan surveyor, ruas jalan, instruksi, dan tenggat pemeriksaan.</p>
                 </article>
                 <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-800" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8l4 4v14H4V3h4Z"/><path d="M8 3v5h8V3M8 13h8M8 17h5"/></svg>
                     </span>
-                    <h3 class="mt-4 text-base font-semibold text-slate-900">Laporan dan verifikasi</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Laporan kerusakan dan hasil survei lapangan disimpan, diperiksa, lalu diberi status verifikasi.</p>
+                    <h3 class="mt-4 text-base font-semibold text-slate-900">Pemeriksaan lapangan</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Surveyor mengirim kondisi jalan, foto, koordinat, dan deskripsi sebagai hasil penugasan.</p>
                 </article>
                 <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M16 6h4v4"/></svg>
                     </span>
-                    <h3 class="mt-4 text-base font-semibold text-slate-900">Penugasan dan penanganan</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Admin membuat penugasan dan memantau progres pekerjaan beserta dokumentasi yang diunggah.</p>
+                    <h3 class="mt-4 text-base font-semibold text-slate-900">Pemantauan hasil</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Admin melihat daftar penugasan dan membuka detail laporan hasil survei yang masuk.</p>
                 </article>
             </div>
         </section>
@@ -210,11 +198,11 @@
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-blue-200">Alur penggunaan</p>
-                        <h2 class="mt-2 text-2xl font-semibold tracking-tight">Dari lapangan ke tindak lanjut</h2>
+                        <h2 class="mt-2 text-2xl font-semibold tracking-tight">Alur kerja penugasan surveyor</h2>
                     </div>
                     <a href="{{ route('admin.login') }}" class="inline-flex items-center justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-[#0b1f3a] transition hover:bg-blue-50">Masuk ke sistem</a>
                 </div>
-                <ol class="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <ol class="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     <li class="rounded-xl border border-white/15 bg-white/[0.06] p-5">
                         <span class="text-xs font-semibold text-amber-300">01 · PENUGASAN</span>
                         <h3 class="mt-3 font-semibold">Admin menyiapkan tugas</h3>
@@ -226,14 +214,9 @@
                         <p class="mt-2 text-sm leading-6 text-blue-100/75">Aplikasi Petugas mengirim hasil survei, foto, serta koordinat yang direkam.</p>
                     </li>
                     <li class="rounded-xl border border-white/15 bg-white/[0.06] p-5">
-                        <span class="text-xs font-semibold text-amber-300">03 · VERIFIKASI</span>
-                        <h3 class="mt-3 font-semibold">Admin meninjau data</h3>
-                        <p class="mt-2 text-sm leading-6 text-blue-100/75">Laporan dan hasil survei diperiksa sebelum menjadi dasar tindak lanjut.</p>
-                    </li>
-                    <li class="rounded-xl border border-white/15 bg-white/[0.06] p-5">
-                        <span class="text-xs font-semibold text-amber-300">04 · PENANGANAN</span>
-                        <h3 class="mt-3 font-semibold">Progres dipantau</h3>
-                        <p class="mt-2 text-sm leading-6 text-blue-100/75">Status pekerjaan dan dokumentasi penanganan dikelola pada modul tersendiri.</p>
+                        <span class="text-xs font-semibold text-amber-300">03 · LAPORAN</span>
+                        <h3 class="mt-3 font-semibold">Admin melihat hasil tugas</h3>
+                        <p class="mt-2 text-sm leading-6 text-blue-100/75">Laporan, foto, dan lokasi hasil survei dapat dibuka dari Web Admin.</p>
                     </li>
                 </ol>
             </div>

@@ -18,8 +18,84 @@ dialog[open] {
     animation: dialog-enter 140ms ease-out;
 }
 
+.admin-toast {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: min(24rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: #14532d;
+    box-shadow: 0 12px 30px rgb(15 23 42 / 18%);
+    animation: toast-enter 180ms ease-out;
+}
+
+.admin-toast[hidden] {
+    display: none;
+}
+
+.admin-toast.is-error {
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.admin-toast__indicator {
+    flex: 0 0 0.625rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: 0.3rem;
+    border-radius: 9999px;
+    background: #16a34a;
+}
+
+.admin-toast.is-error .admin-toast__indicator {
+    background: #dc2626;
+}
+
+.admin-toast__content {
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-toast__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.admin-toast__message {
+    margin-top: 0.25rem;
+    overflow-wrap: anywhere;
+    color: #475569;
+    font-size: 0.8125rem;
+    line-height: 1.35rem;
+}
+
+.admin-toast__dismiss {
+    margin: -0.3rem -0.3rem 0 0;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.375rem;
+    color: #64748b;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.admin-toast__dismiss:hover {
+    background: #f1f5f9;
+}
+
 @keyframes dialog-enter {
     from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-enter {
+    from { opacity: 0; transform: translateY(-0.5rem); }
     to { opacity: 1; transform: translateY(0); }
 }
 

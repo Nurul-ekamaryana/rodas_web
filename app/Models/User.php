@@ -46,11 +46,6 @@ class User extends Authenticatable
         return $this->belongsTo('App\\Models\\Role', 'id_jabatan');
     }
 
-    public function damageReports(): HasMany
-    {
-        return $this->hasMany(DamageReport::class);
-    }
-
     public function assignedTasks(): HasMany
     {
         return $this->hasMany(Assignment::class, 'petugas_id');
@@ -61,13 +56,4 @@ class User extends Authenticatable
         return $this->hasMany(FieldSurvey::class);
     }
 
-    public function roadHandlings(): HasMany
-    {
-        return $this->hasMany(RoadHandling::class, 'assigned_to');
-    }
-
-    public function uploadedDocuments(): HasMany
-    {
-        return $this->hasMany(HandlingDocument::class, 'uploaded_by');
-    }
 }

@@ -10,7 +10,6 @@ class FieldSurvey extends Model
     protected $fillable = [
         'assignment_id',
         'user_id',
-        'damage_report_id',
         'road_segment_id',
         'condition',
         'damage_type',
@@ -20,8 +19,12 @@ class FieldSurvey extends Model
         'longitude',
         'image_path',
         'status',
-        'verification_status',
         'surveyed_at',
+    ];
+
+    protected $hidden = [
+        'damage_report_id',
+        'verification_status',
         'verified_by',
         'verified_at',
         'verification_note',
@@ -33,7 +36,6 @@ class FieldSurvey extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'surveyed_at' => 'datetime',
-            'verified_at' => 'datetime',
         ];
     }
 
@@ -52,8 +54,4 @@ class FieldSurvey extends Model
         return $this->belongsTo(RoadSegment::class);
     }
 
-    public function verifier(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'verified_by');
-    }
 }

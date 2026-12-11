@@ -1,16 +1,9 @@
 @php
     $navigation = [
         ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'grid'],
-        ['key' => 'road-map', 'label' => 'Peta Kondisi Jalan', 'route' => 'admin.road-map', 'icon' => 'map'],
         ['key' => 'petugas', 'label' => 'Data Petugas', 'route' => 'admin.petugas', 'icon' => 'users'],
-        ['key' => 'petugas-monitoring', 'label' => 'Monitoring Petugas', 'route' => 'admin.petugas.monitoring', 'icon' => 'activity'],
-        ['key' => 'damage-reports', 'label' => 'Laporan Kerusakan', 'route' => 'admin.damage-reports', 'icon' => 'report'],
-        ['key' => 'verifications', 'label' => 'Verifikasi Laporan', 'route' => 'admin.verifications', 'icon' => 'check'],
         ['key' => 'assignments', 'label' => 'Penugasan Surveyor', 'route' => 'admin.assignments', 'icon' => 'clipboard'],
-        ['key' => 'field-surveys', 'label' => 'Hasil Survei', 'route' => 'admin.field-surveys', 'icon' => 'survey'],
-        ['key' => 'road-handlings', 'label' => 'Penanganan Jalan', 'route' => 'admin.road-handlings', 'icon' => 'road'],
-        ['key' => 'handling-documents', 'label' => 'Dokumentasi', 'route' => 'admin.handling-documents', 'icon' => 'image'],
-        ['key' => 'reports', 'label' => 'Laporan & Rekapitulasi', 'route' => 'admin.reports', 'icon' => 'chart'],
+        ['key' => 'survey-results', 'label' => 'Laporan Hasil Penugasan', 'route' => 'admin.survey-results', 'icon' => 'survey'],
     ];
 @endphp
 <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-[#0b1f3a] text-white transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">

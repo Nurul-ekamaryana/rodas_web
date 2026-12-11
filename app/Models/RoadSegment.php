@@ -24,25 +24,14 @@ class RoadSegment extends Model
         ];
     }
 
-    public function damageReports(): HasMany
-    {
-        return $this->hasMany(DamageReport::class);
-    }
-
     public function fieldSurveys(): HasMany
     {
         return $this->hasMany(FieldSurvey::class);
     }
 
-    public function latestVerifiedSurvey(): HasOne
+    public function latestSurvey(): HasOne
     {
         return $this->hasOne(FieldSurvey::class)
-            ->where('verification_status', 'verified')
             ->latestOfMany('surveyed_at');
-    }
-
-    public function handlings(): HasMany
-    {
-        return $this->hasMany(RoadHandling::class);
     }
 }

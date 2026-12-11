@@ -16,7 +16,7 @@ class AssignmentController extends Controller
             'status' => ['nullable', 'in:assigned,in_progress,completed,cancelled'],
         ]);
         return Assignment::query()
-            ->with(['petugas:id,nama,username', 'assigner:id,nama', 'roadSegment:id,road_number,road_name', 'damageReport:id,damage_type,status'])
+            ->with(['petugas:id,nama,username', 'assigner:id,nama', 'roadSegment:id,road_number,road_name'])
             ->withCount('surveys')
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->latest()
@@ -27,8 +27,7 @@ class AssignmentController extends Controller
     {
         $data = $request->validate([
             'petugas_id' => ['required', 'exists:users,id'],
-            'damage_report_id' => ['nullable', 'exists:damage_reports,id', 'required_without:road_segment_id'],
-            'road_segment_id' => ['nullable', 'exists:road_segments,id', 'required_without:damage_report_id'],
+            'road_segment_id' => ['required', 'exists:road_segments,id'],
             'instruction' => ['required', 'string', 'max:10000'],
             'due_at' => ['nullable', 'date'],
         ]);
@@ -47,7 +46,7 @@ class AssignmentController extends Controller
     {
         return response()->json([
             'status' => true,
-            'data' => $assignment->load(['petugas:id,nama,username', 'assigner:id,nama', 'roadSegment', 'damageReport', 'surveys']),
+            'data' => $assignment->load(['petugas:id,nama,username', 'assigner:id,nama', 'roadSegment', 'surveys']),
         ]);
     }
 
@@ -55,8 +54,7 @@ class AssignmentController extends Controller
     {
         $data = $request->validate([
             'petugas_id' => ['sometimes', 'required', 'exists:users,id'],
-            'damage_report_id' => ['sometimes', 'nullable', 'exists:damage_reports,id'],
-            'road_segment_id' => ['sometimes', 'nullable', 'exists:road_segments,id'],
+            'road_segment_id' => ['sometimes', 'required', 'exists:road_segments,id'],
             'instruction' => ['sometimes', 'required', 'string', 'max:10000'],
             'status' => ['sometimes', 'required', 'in:cancelled'],
             'due_at' => ['sometimes', 'nullable', 'date'],
@@ -67,16 +65,13 @@ class AssignmentController extends Controller
             return $this->cancel($assignment);
         }
 
-        $reportId = \array_key_exists('damage_report_id', $data) ? $data['damage_report_id'] : $assignment->damage_report_id;
-        $roadId = \array_key_exists('road_segment_id', $data) ? $data['road_segment_id'] : $assignment->road_segment_id;
-        abort_if(!$reportId && !$roadId, 422, 'Penugasan harus terhubung ke laporan atau ruas jalan.');
         if (isset($data['petugas_id'])) {
             $roleId = Role::query()->whereRaw('LOWER(nama_jabatan) = ?', ['petugas'])->value('id');
             abort_if($assignment->status !== 'assigned' || $assignment->started_at, 409, 'Petugas hanya dapat diganti sebelum tugas dimulai.');
             abort_unless($roleId && User::whereKey($data['petugas_id'])->where('id_jabatan', $roleId)->where('is_active', true)->exists(), 422, 'Penugasan hanya dapat diberikan kepada Petugas aktif.');
         }
-        if ($assignment->started_at && (\array_key_exists('damage_report_id', $data) || \array_key_exists('road_segment_id', $data))) {
-            abort(409, 'Laporan atau ruas jalan tidak dapat diubah setelah tugas dimulai.');
+        if ($assignment->started_at && \array_key_exists('road_segment_id', $data)) {
+            abort(409, 'Ruas jalan tidak dapat diubah setelah tugas dimulai.');
         }
         $assignment->update($data);
 

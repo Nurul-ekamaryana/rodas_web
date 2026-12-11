@@ -66,10 +66,10 @@ Report lifecycle (`open`/`resolved`) is independent of `verification_status` (`p
 - CRUD for `/api/admin/petugas`, `/api/admin/assignments`, and `/api/admin/road-handlings`
 - Report listing at `/api/admin/gis/reports`; create/update/delete and verification under `/api/admin/reports`
 - Read/verification for `/api/admin/field-surveys`, report photos at `/api/admin/reports/{id}/photo`, and private handling-document endpoints under `/api/admin`
-- Petugas-only `/api/petugas/assignments` and `/api/petugas/reports`; these return only the authenticated user's records. Survey/report image uploads require valid JPEG/PNG/WebP files and GPS coordinates.
+- Petugas-only `/api/petugas/roads` serves the road GeoJSON used by the Mobile map. `/api/petugas/assignments` and `/api/petugas/reports` return only the authenticated user's records; `DELETE /api/petugas/reports/{fieldSurvey}` removes only the signed-in Petugas's report and its stored photo. Survey/report image uploads require valid JPEG/PNG/WebP files and GPS coordinates.
 
 All `/api/admin/*` routes require Sanctum authentication and the Admin role. `/api/petugas/*` routes require Sanctum authentication and the Petugas role and scope data to the signed-in Petugas. Dashboard API requests use same-origin session authentication; include the local host in `SANCTUM_STATEFUL_DOMAINS` if it is not already configured. The `severity` field is preserved as source text; only the four canonical `condition` values on a verified FieldSurvey feed road-condition counts and colors.
 
 No seed data, dummy reports, surveys, or handling rows were added. The imported roads are the only new operational rows. CRUD screens load real API responses; report/survey/handling datasets will populate when Admin/Petugas use the API. Report period filtering uses the existing `from`/`to` parameters; condition and handling aggregates are current totals because the API does not expose period-specific versions.
 
-The Flutter client remains on its existing login/profile dashboard and has not yet been wired to the new Petugas assignment, GPS, camera, and survey endpoints. No Flutter dependencies or platform permissions were changed in this Web Admin-focused pass.
+The Flutter client displays the same road network and latest survey conditions on its Petugas map through the authenticated `GET /api/petugas/roads` endpoint. Assignment, GPS, camera, and survey workflow integration remains separate. No Flutter dependencies or platform permissions were changed for the road-map integration.
